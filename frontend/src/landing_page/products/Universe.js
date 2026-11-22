@@ -1,6 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function Universe() {
+    const navigate = useNavigate();
+
     return ( 
         <div className='container'>
             <div className='row '>
@@ -23,7 +26,6 @@ function Universe() {
                 <div className='col-4  p-5'>
                     <img src='images/zerodhaFundhouse.png' style={{width: '60%', height: 'auto'}} />
                     <p className="text-muted text-small mt-2">Asset management</p>
-
                 </div>
                 <div className='col-4  p-5'>
                     <img src='images/goldenpiLogo.png' style={{width: '60%', height: 'auto'}} />
@@ -33,7 +35,13 @@ function Universe() {
                     <img src='images/dittoLogo.png' style={{width: '40%', height: 'auto'}} />
                     <p className="text-muted text-small mt-2 "> Insurance</p>
                 </div>
-                <button className='p-2 btn btn-primary fs-5 mb-5' style={{width: "20%", margin: '0 auto'}}>Sign up now</button>
+                <button
+                    className='p-2 btn btn-primary fs-5 mb-5'
+                    style={{width: "20%", margin: '0 auto'}}
+                    onClick={() => navigate('/signup')}
+                >
+                    Sign up now
+                </button>
             </div>
         </div>
      );

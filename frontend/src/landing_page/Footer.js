@@ -1,5 +1,5 @@
 import React from 'react';
-import {Link} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 function Footer() {
     return ( 
@@ -31,7 +31,7 @@ function Footer() {
                 </div>
                 <div className='col'>
                     <p>Account</p>
-                    <Link to="" style={{textDecoration: 'none' ,color: 'grey'}}>Open an account</Link>    <br />
+                    <Link to="/signup" style={{textDecoration: 'none' ,color: 'grey'}}>Open an account</Link>    <br />
                     <Link to="" style={{textDecoration: 'none' ,color: 'grey'}}>Fund transfer</Link>    <br />
                     <Link to="" style={{textDecoration: 'none' ,color: 'grey'}}>60 day challenge</Link>    <br />
                 </div>
