@@ -49,17 +49,17 @@ const Summary = () => {
 
         <div className="data">
           <div className="first">
-            <h3>3.74k</h3>
+            <h3 style={{ color: '#aaa', fontSize: '1rem' }}>🚧 Working on it</h3>
             <p>Margin available</p>
           </div>
           <hr />
 
           <div className="second">
             <p>
-              Margins used <span>0</span>{" "}
+              Margins used <span style={{ color: '#aaa' }}>—</span>{" "}
             </p>
             <p>
-              Opening balance <span>3.74k</span>{" "}
+              Opening balance <span style={{ color: '#aaa' }}>—</span>{" "}
             </p>
           </div>
         </div>

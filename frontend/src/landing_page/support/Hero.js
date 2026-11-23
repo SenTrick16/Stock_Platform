@@ -13,6 +13,9 @@ function Hero() {
                 <h1 className='fs-3'>Search for an answer or browser help topics to create a ticket</h1><br />
                 <input placeholder="Eg. how do I activate F&O"></input><br />
                 <br />
+                <span style={{ fontSize: '0.8rem', color: '#aaa', display: 'inline-block', marginTop: '6px' }}>
+                  🚧 Search functionality — Working on it
+                </span><br /><br />
                 <a href="/">Track account opening</a>&nbsp;&nbsp;&nbsp;
                 <a href="/">Track segment activation</a>&nbsp;&nbsp;&nbsp;
                 <a href="/">Intraday margins</a>&nbsp;&nbsp;&nbsp;

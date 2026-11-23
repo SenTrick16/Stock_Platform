@@ -1,9 +1,26 @@
 import React from 'react';
 
+const wip = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
+  background: '#fffbea',
+  border: '1px solid #f0d060',
+  borderRadius: '6px',
+  padding: '8px 16px',
+  marginBottom: '24px',
+  fontSize: '0.9rem',
+  color: '#7a6000',
+};
+
 function CreateTicket() {
     return ( 
         <div className='container a-5 mt-5'>
-            <h2 className='mb-5'>To create a ticket, select a relevant topic</h2>
+            <h2 className='mb-3'>To create a ticket, select a relevant topic</h2>
+            <div style={wip}>
+              <span>🚧</span>
+              <span><strong>Working on it</strong> — Ticket submission is under development. Links below are placeholders.</span>
+            </div>
             <br />
             <div className='row a-5 mt-5'>
                 <div className='col-4 a-5'>

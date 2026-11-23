@@ -1,6 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
+const wip = { color: '#aaa', fontStyle: 'italic', fontSize: '0.85rem' };
+const wipVal = <span style={wip}>🚧 working on it</span>;
+
 const Funds = () => {
   return (
     <>
@@ -19,57 +22,57 @@ const Funds = () => {
           <div className="table">
             <div className="data">
               <p>Available margin</p>
-              <p className="imp colored">4,043.10</p>
+              <p className="imp colored">{wipVal}</p>
             </div>
             <div className="data">
               <p>Used margin</p>
-              <p className="imp">3,757.30</p>
+              <p className="imp">{wipVal}</p>
             </div>
             <div className="data">
               <p>Available cash</p>
-              <p className="imp">4,043.10</p>
+              <p className="imp">{wipVal}</p>
             </div>
             <hr />
             <div className="data">
               <p>Opening Balance</p>
-              <p>4,043.10</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
-              <p>Opening Balance</p>
-              <p>3736.40</p>
+              <p>Closing Balance</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
               <p>Payin</p>
-              <p>4064.00</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
               <p>SPAN</p>
-              <p>0.00</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
               <p>Delivery margin</p>
-              <p>0.00</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
               <p>Exposure</p>
-              <p>0.00</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
               <p>Options premium</p>
-              <p>0.00</p>
+              <p>{wipVal}</p>
             </div>
             <hr />
             <div className="data">
               <p>Collateral (Liquid funds)</p>
-              <p>0.00</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
               <p>Collateral (Equity)</p>
-              <p>0.00</p>
+              <p>{wipVal}</p>
             </div>
             <div className="data">
               <p>Total Collateral</p>
-              <p>0.00</p>
+              <p>{wipVal}</p>
             </div>
           </div>
         </div>
