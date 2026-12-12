@@ -249,7 +249,7 @@ const WATCHLIST_SYMBOLS = [
   "HUL",
 ];
 
-// Shared helper to fetch a single NSE/BSE quote
+// Shared helper to fetch a single NSE/BSE quote (with v8 chart fallback for cloud hosts)
 async function fetchStockQuote(symbol) {
   const rawSymbol = String(symbol || "").trim().toUpperCase();
   if (!rawSymbol) return null;
@@ -258,12 +258,41 @@ async function fetchStockQuote(symbol) {
       ? rawSymbol
       : `${rawSymbol}.NS`;
 
-  const quote = await yahooFinance.quote(ticker);
-  if (!quote || quote.regularMarketPrice == null) return null;
+  try {
+    const quote = await yahooFinance.quote(ticker);
+    if (quote && quote.regularMarketPrice != null) {
+      return {
+        price: quote.regularMarketPrice,
+        change: quote.regularMarketChangePercent,
+      };
+    }
+  } catch (err) {
+    console.warn(`yahooFinance.quote failed for ${ticker}, using chart fallback:`, err.message);
+  }
+
+  // Fallback: Yahoo Finance v8 chart endpoint (does not require cookie/crumb)
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
+    ticker
+  )}?range=1d&interval=1d`;
+  const resp = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0" },
+  });
+  if (!resp.ok) {
+    throw new Error(`Yahoo chart HTTP ${resp.status} for ${ticker}`);
+  }
+  const json = await resp.json();
+  const meta = json?.chart?.result?.[0]?.meta;
+  if (!meta || meta.regularMarketPrice == null) return null;
+
+  const prev = meta.chartPreviousClose ?? meta.previousClose;
+  const change =
+    prev && prev !== 0
+      ? ((meta.regularMarketPrice - prev) / prev) * 100
+      : null;
 
   return {
-    price: quote.regularMarketPrice,
-    change: quote.regularMarketChangePercent,
+    price: meta.regularMarketPrice,
+    change,
   };
 }
 
@@ -278,7 +307,10 @@ app.get("/price/:symbol", async (req, res) => {
     res.json(data);
   } catch (err) {
     console.error(`Price fetch error for ${req.params.symbol}:`, err);
-    res.status(500).json({ message: "Failed to fetch stock price" });
+    res.status(500).json({
+      message: "Failed to fetch stock price",
+      detail: err.message,
+    });
   }
 });
 
