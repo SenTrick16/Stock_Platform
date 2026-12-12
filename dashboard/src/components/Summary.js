@@ -1,14 +1,29 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import { API_BASE, socket, mergeHoldingPrices } from "../socket";
 
 const Summary = () => {
   const [holdings, setHoldings] = useState([]);
+  const latestPricesRef = useRef(null);
 
   useEffect(() => {
+    const handlePriceUpdate = (priceMap) => {
+      latestPricesRef.current = priceMap;
+      setHoldings((prev) => mergeHoldingPrices(prev, priceMap));
+    };
+
+    socket.on("priceUpdate", handlePriceUpdate);
+
     axios
-      .get("https://stock-platform-166c.onrender.com/allHoldings")
-      .then((res) => setHoldings(res.data))
+      .get(`${API_BASE}/allHoldings`)
+      .then((res) =>
+        setHoldings(mergeHoldingPrices(res.data, latestPricesRef.current))
+      )
       .catch((err) => console.error("Summary: failed to load holdings", err));
+
+    return () => {
+      socket.off("priceUpdate", handlePriceUpdate);
+    };
   }, []);
 
   // Compute holdings summary dynamically

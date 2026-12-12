@@ -4,7 +4,9 @@ require('dotenv').config();
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
+const http = require('http');
 const express = require('express');
+const { Server } = require('socket.io');
 const mongoose = require('mongoose');
 const bodyParser = require('body-parser');
 const cors = require('cors');
@@ -15,12 +17,21 @@ const {PositionsModel}=require('./model/PositionsModel');
 
 const authRoutes = require('./routes/authRoutes');
 const authMiddleware = require('./middleware/auth');
+const YahooFinance = require('yahoo-finance2').default;
+const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 
 const PORT=process.env.port || 3002;
 const uri=process.env.MONGO_URL;
 
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"],
+  },
+});
 
 app.use(cors());
 app.use(bodyParser.json());
@@ -226,11 +237,105 @@ app.post("/newOrder", authMiddleware, async (req, res) => {
   res.send("Order placed successfully!");
 });
 
+const WATCHLIST_SYMBOLS = [
+  "INFY",
+  "ONGC",
+  "TCS",
+  "KPITTECH",
+  "QUICKHEAL",
+  "WIPRO",
+  "M&M",
+  "RELIANCE",
+  "HUL",
+];
+
+// Shared helper to fetch a single NSE/BSE quote
+async function fetchStockQuote(symbol) {
+  const rawSymbol = String(symbol || "").trim().toUpperCase();
+  if (!rawSymbol) return null;
+  const ticker =
+    rawSymbol.endsWith(".NS") || rawSymbol.endsWith(".BO")
+      ? rawSymbol
+      : `${rawSymbol}.NS`;
+
+  const quote = await yahooFinance.quote(ticker);
+  if (!quote || quote.regularMarketPrice == null) return null;
+
+  return {
+    price: quote.regularMarketPrice,
+    change: quote.regularMarketChangePercent,
+  };
+}
+
+app.get("/price/:symbol", async (req, res) => {
+  try {
+    const data = await fetchStockQuote(req.params.symbol);
+    if (!data) {
+      return res
+        .status(404)
+        .json({ message: `Quote not found for ${req.params.symbol}` });
+    }
+    res.json(data);
+  } catch (err) {
+    console.error(`Price fetch error for ${req.params.symbol}:`, err);
+    res.status(500).json({ message: "Failed to fetch stock price" });
+  }
+});
+
+let latestPrices = {};
+
+async function broadcastPrices() {
+  try {
+    const holdings = await HoldingsModel.find({}, "name").lean();
+    const symbols = [
+      ...new Set([
+        ...WATCHLIST_SYMBOLS,
+        ...holdings.map((h) => h.name).filter(Boolean),
+      ]),
+    ];
+
+    const entries = await Promise.all(
+      symbols.map(async (symbol) => {
+        try {
+          const data = await fetchStockQuote(symbol);
+          return data ? [symbol, data] : null;
+        } catch {
+          return null;
+        }
+      })
+    );
+
+    const priceMap = Object.fromEntries(entries.filter(Boolean));
+    if (Object.keys(priceMap).length > 0) {
+      latestPrices = { ...latestPrices, ...priceMap };
+      io.emit("priceUpdate", latestPrices);
+    }
+  } catch (err) {
+    console.error("WebSocket price broadcast error:", err);
+  }
+}
+
+io.on("connection", (socket) => {
+  if (Object.keys(latestPrices).length > 0) {
+    socket.emit("priceUpdate", latestPrices);
+  } else {
+    broadcastPrices();
+  }
+});
+
 mongoose.connect(uri)
 .then(() => {
     console.log("MongoDB Connected Successfully!");
 
-    app.listen(PORT, () => {
+    // Start periodic WebSocket price broadcast every 15 seconds
+    broadcastPrices();
+    setInterval(() => {
+      if (io.engine.clientsCount > 0) {
+        broadcastPrices();
+      }
+    }, 15000);
+
+    server.listen(PORT, () => {
         console.log(`App started on port ${PORT}`);
     });
 })

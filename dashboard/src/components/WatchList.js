@@ -1,7 +1,7 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 import {Tooltip, Grow} from "@mui/material";
-import {watchlist} from "../data/data";
+import { watchlist as initialWatchlist } from "../data/data";
 
 import {
   BarChartOutlined,
@@ -11,21 +11,35 @@ import {
 } from "@mui/icons-material";
 import GeneralContext from "./GeneralContext";
 import { DoughnutChart } from "./DoughnoutChart";
-
-const labels=watchlist.map((subArray) => subArray["name"]);
+import { socket, mergeWatchlistPrices } from "../socket";
 
 const WatchList = () => {
+  const [stocks, setStocks] = useState(initialWatchlist);
   const [query, setQuery] = useState("");
-  const filtered = watchlist.filter((s) =>
+
+  useEffect(() => {
+    const handlePriceUpdate = (priceMap) => {
+      setStocks((prev) => mergeWatchlistPrices(prev, priceMap));
+    };
+
+    socket.on("priceUpdate", handlePriceUpdate);
+    return () => {
+      socket.off("priceUpdate", handlePriceUpdate);
+    };
+  }, []);
+
+  const filtered = stocks.filter((s) =>
     s.name.toLowerCase().includes(query.toLowerCase())
   );
+
+  const labels = stocks.map((subArray) => subArray["name"]);
 
   const data ={
     labels,
     datasets: [
       {
         label: "Price",
-        data: watchlist.map((stock) => stock.price),
+        data: stocks.map((stock) => stock.price),
         backgroundColor: [
           "rgba(255, 99, 132, 0.5)",
           "rgba(54, 162, 235, 0.5)",

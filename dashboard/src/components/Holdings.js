@@ -1,18 +1,27 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { VerticalGraph } from "./VerticalGraph";
+import { API_BASE, socket, mergeHoldingPrices } from "../socket";
 
 // import {holdings} from "../data/data";
 
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
   const [loadError, setLoadError] = useState("");
+  const latestPricesRef = useRef(null);
 
   useEffect(() => {
+    const handlePriceUpdate = (priceMap) => {
+      latestPricesRef.current = priceMap;
+      setAllHoldings((prev) => mergeHoldingPrices(prev, priceMap));
+    };
+
+    socket.on("priceUpdate", handlePriceUpdate);
+
     axios
-      .get("https://stock-platform-166c.onrender.com/allHoldings")
+      .get(`${API_BASE}/allHoldings`)
       .then((res) => {
-        setAllHoldings(res.data);
+        setAllHoldings(mergeHoldingPrices(res.data, latestPricesRef.current));
         setLoadError("");
       })
       .catch((error) => {
@@ -21,6 +30,10 @@ const Holdings = () => {
           "Unable to load holdings. Make sure the backend and MongoDB are running."
         );
       });
+
+    return () => {
+      socket.off("priceUpdate", handlePriceUpdate);
+    };
   }, []);
 
 const labels = allHoldings.map((subArray) => subArray["name"]);
