@@ -841,3 +841,31 @@ hr {
 .action:hover {
   background-color: rgb(212, 212, 212);
 }
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 0;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e6e6e6;
+  border-top-color: #4184f3;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  color: #e05263;
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+}

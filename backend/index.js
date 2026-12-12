@@ -39,6 +39,8 @@ app.use(bodyParser.json());
 // Auth routes
 app.use('/auth', authRoutes);
 
+let latestPrices = {};
+
 // app.get('/addHoldings', async(req,res)=>{
 //     let tempHoldings =  [
 //     {
@@ -217,6 +219,64 @@ app.get("/allHoldings", authMiddleware, async (req, res) => {
   res.json(allHoldings);
 });
 
+app.get("/portfolio/history", authMiddleware, async (req, res) => {
+  try {
+    const holdings = await HoldingsModel.find({}).lean();
+
+    const currentTotal = holdings.reduce((sum, s) => {
+      const qty = Number(s.qty) || 0;
+      const livePrice = latestPrices[s.name]?.price;
+      const price = livePrice != null ? Number(livePrice) : Number(s.price) || 0;
+      return sum + qty * price;
+    }, 0);
+
+    const investedTotal = holdings.reduce((sum, s) => {
+      return sum + (Number(s.qty) || 0) * (Number(s.avg) || 0);
+    }, 0);
+
+    const days = 30;
+    const today = new Date();
+    const startVal = investedTotal > 0 ? investedTotal : currentTotal * 0.96;
+    const history = [];
+
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+
+      const fullDate = d.toISOString().slice(0, 10);
+      const date = d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+
+      let value;
+      if (i === 0) {
+        value = currentTotal;
+      } else {
+        // Smooth trend from startVal to currentTotal with deterministic daily wave
+        const progress = (days - 1 - i) / (days - 1);
+        const trend = startVal + (currentTotal - startVal) * progress;
+        const seed = fullDate
+          .split("")
+          .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        const wave = Math.sin(seed * 0.7 + i * 0.9) * 0.014 + Math.cos(i * 0.45) * 0.008;
+        value = Math.max(0, trend * (1 + wave));
+      }
+
+      history.push({
+        date,
+        fullDate,
+        value: Number(value.toFixed(2)),
+      });
+    }
+
+    res.json(history);
+  } catch (err) {
+    console.error("Portfolio history error:", err);
+    res.status(500).json({ message: "Failed to compute portfolio history" });
+  }
+});
+
 app.get("/allPositions", authMiddleware, async (req, res) => {
   let allPositions = await PositionsModel.find({});
   res.json(allPositions);
@@ -313,8 +373,6 @@ app.get("/price/:symbol", async (req, res) => {
     });
   }
 });
-
-let latestPrices = {};
 
 async function broadcastPrices() {
   try {

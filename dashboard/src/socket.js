@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
+import { API_BASE } from "./config";
 
-export const API_BASE =
-  process.env.REACT_APP_API_URL || "https://stock-platform-166c.onrender.com";
+export { API_BASE };
 
 // Single shared Socket.IO client instance for the dashboard
 export const socket = io(API_BASE);

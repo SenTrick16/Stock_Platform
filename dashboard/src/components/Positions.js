@@ -1,20 +1,37 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import Spinner from "./Spinner";
+import { API_BASE } from "../config";
 
 // import {positions} from "../data/data";
 
 const Positions = () => {
   const [allPositions, setAllPositions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    axios.get("https://stock-platform-166c.onrender.com/allPositions").then((res) => {
-      setAllPositions(res.data);
-    });
+    axios
+      .get(`${API_BASE}/allPositions`)
+      .then((res) => {
+        setAllPositions(res.data);
+        setLoadError("");
+      })
+      .catch((error) => {
+        console.error("Unable to load positions:", error);
+        setLoadError(
+          "Unable to load positions. Make sure the backend and MongoDB are running."
+        );
+      })
+      .finally(() => setLoading(false));
   }, []);
+
+  if (loading) return <Spinner />;
 
   return (
     <>
       <h3 className="title">Positions ({allPositions.length})</h3>
+      {loadError && <p className="error">{loadError}</p>}
 
       <div className="order-table">
         <table>

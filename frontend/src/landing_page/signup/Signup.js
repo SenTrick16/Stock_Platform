@@ -2,6 +2,11 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 
+const API_BASE =
+  process.env.REACT_APP_API_URL || "https://stock-platform-166c.onrender.com";
+const DASHBOARD_URL =
+  process.env.REACT_APP_DASHBOARD_URL || "https://stock-platform-16sd.netlify.app";
+
 function Signup() {
   const navigate = useNavigate();
 
@@ -29,7 +34,7 @@ function Signup() {
 
     setLoading(true);
     try {
-      const res = await axios.post("https://stock-platform-166c.onrender.com/auth/register", {
+      const res = await axios.post(`${API_BASE}/auth/register`, {
         name,
         email,
         password,
@@ -40,7 +45,7 @@ function Signup() {
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
       // Redirect to dashboard
-      window.location.href = "https://stock-platform-16sd.netlify.app";
+      window.location.href = DASHBOARD_URL;
     } catch (err) {
       const msg =
         err.response?.data?.message || "Registration failed. Please try again.";
@@ -126,7 +131,7 @@ function Signup() {
 
         <p style={styles.loginHint}>
           Already have an account?{" "}
-          <a href="https://stock-platform-16sd.netlify.app/login" style={styles.loginLink}>
+          <a href={`${DASHBOARD_URL}/login`} style={styles.loginLink}>
             Log in
           </a>
         </p>

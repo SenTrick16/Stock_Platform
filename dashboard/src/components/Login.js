@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE, FRONTEND_URL } from "../config";
 
 function Login() {
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ function Login() {
 
     setLoading(true);
     try {
-      const res = await axios.post("https://stock-platform-166c.onrender.com/auth/login", {
+      const res = await axios.post(`${API_BASE}/auth/login`, {
         email,
         password,
       });
@@ -104,7 +105,7 @@ function Login() {
 
         <p style={styles.hint}>
           Don't have an account?{" "}
-          <a href="https://stock-platform-16s.netlify.app/signup" style={styles.link}>
+          <a href={`${FRONTEND_URL}/signup`} style={styles.link}>
             Sign up free
           </a>
         </p>

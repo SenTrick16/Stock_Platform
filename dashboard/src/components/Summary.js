@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { API_BASE, socket, mergeHoldingPrices } from "../socket";
+import PortfolioChart from "./PortfolioChart";
+import Spinner from "./Spinner";
 
 const Summary = () => {
   const [holdings, setHoldings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const latestPricesRef = useRef(null);
 
   useEffect(() => {
@@ -16,15 +20,22 @@ const Summary = () => {
 
     axios
       .get(`${API_BASE}/allHoldings`)
-      .then((res) =>
-        setHoldings(mergeHoldingPrices(res.data, latestPricesRef.current))
-      )
-      .catch((err) => console.error("Summary: failed to load holdings", err));
+      .then((res) => {
+        setHoldings(mergeHoldingPrices(res.data, latestPricesRef.current));
+        setLoadError("");
+      })
+      .catch((err) => {
+        console.error("Summary: failed to load holdings", err);
+        setLoadError("Unable to load holdings summary.");
+      })
+      .finally(() => setLoading(false));
 
     return () => {
       socket.off("priceUpdate", handlePriceUpdate);
     };
   }, []);
+
+  if (loading) return <Spinner />;
 
   // Compute holdings summary dynamically
   const totalInvestment = holdings.reduce(
@@ -85,6 +96,7 @@ const Summary = () => {
         <span>
           <p>Holdings ({holdings.length})</p>
         </span>
+        {loadError && <p className="error">{loadError}</p>}
 
         <div className="data">
           <div className="first">
@@ -109,6 +121,8 @@ const Summary = () => {
         </div>
         <hr className="divider" />
       </div>
+
+      <PortfolioChart currentValue={totalCurrentValue} />
     </>
   );
 };

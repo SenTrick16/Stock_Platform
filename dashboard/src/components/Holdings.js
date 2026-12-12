@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { VerticalGraph } from "./VerticalGraph";
+import Spinner from "./Spinner";
 import { API_BASE, socket, mergeHoldingPrices } from "../socket";
 
 // import {holdings} from "../data/data";
 
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const latestPricesRef = useRef(null);
 
@@ -29,12 +31,15 @@ const Holdings = () => {
         setLoadError(
           "Unable to load holdings. Make sure the backend and MongoDB are running."
         );
-      });
+      })
+      .finally(() => setLoading(false));
 
     return () => {
       socket.off("priceUpdate", handlePriceUpdate);
     };
   }, []);
+
+  if (loading) return <Spinner />;
 
 const labels = allHoldings.map((subArray) => subArray["name"]);
 

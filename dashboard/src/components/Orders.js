@@ -1,19 +1,37 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import Spinner from "./Spinner";
+import { API_BASE } from "../config";
 
 const Orders = () => {
   const [allOrders, setAllOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    axios.get("https://stock-platform-166c.onrender.com/allOrders").then((res) => {
-      setAllOrders(res.data);
-    });
+    axios
+      .get(`${API_BASE}/allOrders`)
+      .then((res) => {
+        setAllOrders(res.data);
+        setLoadError("");
+      })
+      .catch((error) => {
+        console.error("Unable to load orders:", error);
+        setLoadError(
+          "Unable to load orders. Make sure the backend and MongoDB are running."
+        );
+      })
+      .finally(() => setLoading(false));
   }, []);
+
+  if (loading) return <Spinner />;
 
   return (
     <div className="orders">
-      {allOrders.length === 0 ? (
+      {loadError ? (
+        <p className="error">{loadError}</p>
+      ) : allOrders.length === 0 ? (
         <div className="no-orders">
           <p>You haven't placed any orders today</p>
 
